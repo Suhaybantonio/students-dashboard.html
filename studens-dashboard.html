@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Excel-style Full 68 + AutoSave</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f4f8;color:#333;padding:2rem;}
+h1{text-align:center;color:#3b82f6;margin-bottom:1.5rem;}
+.search-box{margin-bottom:1rem;text-align:center;}
+.search-box input{padding:.7rem;width:50%;border:1px solid #ccc;border-radius:8px;}
+table{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+th,td{padding:.7rem;text-align:left;border:1px solid #ccc;}
+th{background:#6366f1;color:#fff;cursor:pointer;}
+td{background:#e0e7ff;}
+td:focus{outline:none;background:#fef3c7;}
+button{background:#3b82f6;color:#fff;padding:.6rem 1rem;border:none;border-radius:8px;cursor:pointer;margin:0.5rem;font-weight:bold;transition:background .3s;}
+button:hover{background:#6366f1;}
+.add-student{display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;}
+.add-student input{padding:.5rem;border:1px solid #ccc;border-radius:6px;}
+</style>
+</head>
+<body>
+
+<h1>📋 Liiska Ardayda oo Dhamaystiran 68 + AutoSave</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="🔍 Raadi arday...">
+</div>
+
+<div class="add-student">
+  <input type="text" id="newID" placeholder="ID">
+  <input type="text" id="newName" placeholder="Magac">
+  <input type="text" id="newClass" placeholder="Fasal">
+  <input type="text" id="newPhone" placeholder="Lambarka">
+  <button onclick="addStudent()">➕ Add Student</button>
+</div>
+
+<table id="studentsTable">
+  <thead>
+    <tr>
+      <th onclick="sortTable(0)">ID</th>
+      <th onclick="sortTable(1)">Magac</th>
+      <th onclick="sortTable(2)">Fasal</th>
+      <th onclick="sortTable(3)">Lambarka</th>
+    </tr>
+  </thead>
+  <tbody contenteditable="true"></tbody>
+</table>
+
+<button class="download-btn" onclick="downloadCSV()">⬇️ Download CSV</button>
+
+<script>
+// Liiska 68 arday
+let defaultStudents=[
+{id:"1",name:"Bushra XAASHI maxamed",class:"1B",phone:""},
+{id:"2",name:"Nasteexo maxamed abdi",class:"1B",phone:"636439313"},
+{id:"3",name:"Raaqiya ilyaas aadan",class:"1B",phone:"063449315"},
+{id:"4",name:"Hoodo FAYSAL abdi",class:"1B",phone:"4503832"},
+{id:"5",name:"Nimco bishaar ibraahin",class:"1B",phone:"634883269"},
+{id:"6",name:"nasra bishaar IBRAAHIN",class:"1B",phone:"634883269"},
+{id:"7",name:"Asma muuse daahir",class:"1B",phone:"634475121"},
+{id:"8",name:"Umalkheyr axmed muuse",class:"1B",phone:"634124789"},
+{id:"9",name:"Habi axmed muuse",class:"1B",phone:"634124789"},
+{id:"10",name:"Umalkheyr aadan abdiwahaab",class:"1B",phone:"636498430"},
+{id:"11",name:"Amiira aadan abdiwahaab",class:"1B",phone:"636498430"},
+{id:"12",name:"Faadumo abdi shaafic",class:"1B",phone:"634164315"},
+{id:"13",name:"Asma cawil abdilaahi",class:"1B",phone:"636860606"},
+{id:"14",name:"Nasriiim khaalid abdi",class:"1B",phone:"637220310"},
+{id:"15",name:"Nasra khaalid abdi i",class:"1B",phone:"637220310"},
+{id:"16",name:"Nasteexo daahir abdi",class:"1B",phone:"636865553"},
+{id:"17",name:"mushtaaq abdilaahi salaan",class:"1B",phone:"634773911"},
+{id:"18",name:"Muuna Xamse jaamac",class:"1B",phone:"0634710910"},
+{id:"19",name:"Mabruuka cali NUUR",class:"1B",phone:"0634497312"},
+{id:"20",name:"Mutaas abdilaahi axmed",class:"1B",phone:"634775393"},
+{id:"21",name:"Nimco abdilaahi Axmed",class:"1B",phone:"634775393"},
+{id:"22",name:"Barwaaqo naasir Axmed",class:"1B",phone:"638716365"},
+{id:"23",name:"Maryan abdi shaafici",class:"1B",phone:"0634164315"},
+{id:"24",name:"Salma nasir axmed",class:"1B",phone:"638716365"},
+{id:"25",name:"Idil maxamed abdilaahi",class:"1B",phone:"0634174582"},
+{id:"26",name:"Nimco abdiraxmaan jaamac",class:"1B",phone:"63881224"},
+{id:"27",name:"Faadumo maxamed cumar",class:"1B",phone:""},
+{id:"28",name:"Najma maxamed cumar",class:"1B",phone:""},
+{id:"29",name:"Maaida mukhtaar maxamed",class:"1B",phone:"4613977"},
+{id:"30",name:"Nimco axmed cabdi",class:"1B",phone:""},
+{id:"31",name:"maaida cawaale axmed",class:"1B",phone:""},
+{id:"32",name:"barwaaqo sacad muuse",class:"1B",phone:"636703371"},
+{id:"33",name:"Masna sacad muuse",class:"1B",phone:"636703371"},
+{id:"34",name:"masna guuleed xuseen",class:"1B",phone:"634077120"},
+{id:"35",name:"Amiira saleeban axmed",class:"1B",phone:"634782522"},
+{id:"36",name:"BILAN farxaan maxamed",class:"1B",phone:"63488689"},
+{id:"37",name:"Asma abdilaahi Xasan",class:"1B",phone:"634094476"},
+{id:"38",name:"Safa abdilaahi xasan",class:"1B",phone:"634094476"},
+{id:"39",name:"Mudasir naasir cumar",class:"1B",phone:"638791765"},
+{id:"40",name:"Maxamed saleeban axmed",class:"1B",phone:"634782522"},
+{id:"41",name:"Axmed saleeban axmed",class:"1B",phone:"634782522"},
+{id:"42",name:"Isixaaq MAXAMUUD daahir",class:"1B",phone:"634400948"},
+{id:"43",name:"Abdirisaaq muuse daahir",class:"1B",phone:"634475121"},
+{id:"44",name:"Abdiraxmaan muuse daahir",class:"1B",phone:""},
+{id:"45",name:"cilmi maxamuud cilmi",class:"1B",phone:"634528414"},
+{id:"46",name:"Xamse yuuusuf abdi",class:"1B",phone:"634805396"},
+{id:"47",name:"Abdiraxmaan abdishakuur muxumed",class:"1B",phone:"6344983"},
+{id:"48",name:"Aamiiin sacad muuse",class:"1B",phone:"636703371"},
+{id:"49",name:"C/laahi cumar abdi",class:"1B",phone:"634150596"},
+{id:"50",name:"Salmaan idiris Izmacil",class:"1B",phone:"636738555"},
+{id:"51",name:"Abdifataax Xasan abdilaahi",class:"1B",phone:"63"},
+{id:"52",name:"Abdiraxmaan maxamed xuseen",class:"1B",phone:"634341595"},
+{id:"53",name:"marwaan abdi iimaan",class:"1B",phone:"634466313"},
+{id:"54",name:"Abdiraxmaan khaalid abdi",class:"1B",phone:"637220310"},
+{id:"55",name:"Sadiiiq cumar mowliid",class:"1B",phone:"634050131"},
+{id:"56",name:"Axmed MAXAMUUD daahir",class:"1B",phone:"633724949"},
+{id:"57",name:"Suldaan abdilaahi ciise",class:"1B",phone:"4400456"},
+{id:"58",name:"Cawaale abdilaahi axmed",class:"1B",phone:"636242389"},
+{id:"59",name:"Maxamed daahir abdi",class:"1B",phone:"636865553"},
+{id:"60",name:"C/raxmaan axmed abdi",class:"1B",phone:""},
+{id:"61",name:"abdinajiip axmed yuusuf",class:"1B",phone:"0637444881"},
+{id:"62",name:"Maxamed cali Yaasiin",class:"1B",phone:"633228523"},
+{id:"63",name:"Abdiwahaab Mustafe CISMAAN",class:"1B",phone:""},
+{id:"64",name:"C/risaaq Mustafe cismaan",class:"1B",phone:""},
+{id:"65",name:"Ayman c.xaaqal axmed",class:"1B",phone:"4075556"},
+{id:"66",name:"jimcaale khadar muuse",class:"1B",phone:"634949050"},
+{id:"67",name:"Abdirisaaq cali mahdi",class:"1B",phone:"634097826"},
+{id:"68",name:"Barkhad xukun yuusuf",class:"1B",phone:"634873072"}
+];
+
+// Load from localStorage or use default
+let students = JSON.parse(localStorage.getItem("studentsData")) || defaultStudents;
+
+// Render table
+const tableBody=document.querySelector("#studentsTable tbody");
+const searchInput=document.getElementById("searchInput");
+
+function renderTable(filter=""){
+  tableBody.innerHTML="";
+  students.filter(s=>s.id.toLowerCase().includes(filter.toLowerCase())||s.name.toLowerCase().includes(filter.toLowerCase())||s.class.toLowerCase().includes(filter.toLowerCase())||s.phone.toLowerCase().includes(filter.toLowerCase()))
+  .forEach(s=>{
+    const row=document.createElement("tr");
+    row.innerHTML=`<td contenteditable="true">${s.id}</td><td contenteditable="true">${s.name}</td><td contenteditable="true">${s.class}</td><td contenteditable="true">${s.phone}</td>`;
+    tableBody.appendChild(row);
+  });
+  // Save to localStorage on each render
+  localStorage.setItem("studentsData", JSON.stringify(students));
+}
+
+renderTable();
+searchInput.addEventListener("input",()=>{renderTable(searchInput.value);});
+
+// Sort table
+function sortTable(n){
+  let rows=Array.from(tableBody.rows);
+  let asc=true;
+  rows.sort((a,b)=>{
+    let x=a.cells[n].innerText.toLowerCase();
+    let y=b.cells[n].innerText.toLowerCase();
+    if(!isNaN(x) && !isNaN(y)){x=parseFloat(x);y=parseFloat(y);}
+    return asc?x>y?1:-1:x>y?-1:1;
+  });
+  rows.forEach(r=>tableBody.appendChild(r));
+  asc=!asc;
+  // Save after sort
+  saveTableToStudents();
+}
+
+// Add Student
+function addStudent(){
+  const id=document.getElementById("newID").value.trim();
+  const name=document.getElementById("newName").value.trim();
+  const cls=document.getElementById("newClass").value.trim();
+  const phone=document.getElementById("newPhone").value.trim();
+  if(id && name && cls){
+    students.push({id:id,name:name,class:cls,phone:phone});
+    renderTable();
+    document.getElementById("newID").value="";
+    document.getElementById("newName").value="";
+    document.getElementById("newClass").value="";
+    document.getElementById("newPhone").value="";
+  }else{
+    alert("Fadlan buuxi ID, Magac iyo Fasal ugu yaraan.");
+  }
+}
+
+// Save inline edits
+tableBody.addEventListener("input",()=>{saveTableToStudents();});
+
+function saveTableToStudents(){
+  const rows = Array.from(tableBody.rows);
+  students = rows.map(r=>{
+    return {
+      id:r.cells[0].innerText,
+      name:r.cells[1].innerText,
+      class:r.cells[2].innerText,
+      phone:r.cells[3].innerText
+    };
+  });
+  localStorage.setItem("studentsData", JSON.stringify(students));
+}
+
+// Download CSV
+function downloadCSV(){
+  let csv="ID,Magac,Fasal,Lambarka\n";
+  students.forEach(s=>{
+    csv+=`${s.id},${s.name},${s.class},${s.phone}\n`;
+  });
+  const blob=new Blob([csv],{type:"text/csv"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);
+  link.download="students_full_68_autosave.csv";
+  link.click();
+}
+</script>
+
+</body>
+</html>
